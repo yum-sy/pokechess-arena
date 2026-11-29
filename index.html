@@ -117,7 +117,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":28723072,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":28766368,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -326,6 +326,21 @@ button { touch-action:manipulation; }
 </script>
 
 <script>
+const pcaRelease={"version": "2026.11.29-202902", "date": "2026-11-29"};
+window.PCARelease={
+  label:'', async check(){
+    this.label='업데이트 확인 중…';
+    try {
+      const response=await fetch('./release.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
+      if(!response.ok)throw Error();
+      const latest=await response.json();
+      if(typeof latest.version!=='string')throw Error();
+      this.label=latest.version===pcaRelease.version?'최신 버전':'새 버전 있음';
+      if(latest.version!==pcaRelease.version)navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
+    } catch {this.label='업데이트 확인 불가';}
+  },
+  text(){return '버전 '+pcaRelease.version+'   ·   배포일 '+pcaRelease.date+'   ·   '+this.label;}
+};
 // Updates never replace a running match; apply only from the lobby.
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.ready.then((registration) => {
