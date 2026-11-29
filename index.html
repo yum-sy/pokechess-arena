@@ -117,7 +117,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":28770012,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":28816636,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -277,11 +277,15 @@ input,textarea,[contenteditable="true"] { -webkit-user-select:text;user-select:t
 button { touch-action:manipulation; }
 #rotate-device { position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;background:#102f56;color:#fff9e9;text-align:center;font:600 20px/1.6 sans-serif;padding:32px;touch-action:none; }
 #rotate-device[hidden] { display:none; }
-#rotate-device strong { color:#ffe16b;font-size:28px; }
+#rotate-device { background:#171c30;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:clamp(10px,2vh,20px); }
+#rotate-device img { width:min(100%,580px);height:auto;max-height:35vh;object-fit:contain;image-rendering:pixelated; }
+#rotate-device strong { font-size:clamp(18px,5vw,28px); }
+#rotate-device small { font-size:clamp(14px,3.5vw,18px);color:#ded7c5; }
+#canvas:not([data-playing="true"]) ~ #rotate-device small { display:none; }
 #game-fullscreen { position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:10001;background:#29324be8;color:#fff9e9;border:2px solid #ffe16b;min-height:40px;padding:6px 12px;font:14px sans-serif; }
 </style>
 <div id="safe-game-area" aria-hidden="true"></div>
-<div id="rotate-device" role="dialog" aria-modal="true" aria-label="가로 화면 안내" hidden><strong>기기를 가로로 돌려 주세요</strong><span>포켓몬과 전장을 넓게 보며 플레이하세요.<br>진행 중인 경기는 계속됩니다.</span></div>
+<div id="rotate-device" role="dialog" aria-modal="true" aria-label="가로 화면 안내" hidden><img src="index.png" width="768" height="224" alt="PokéChess Arena"><strong>기기를 가로로 돌려 주세요</strong><small>진행 중인 경기는 계속됩니다.</small></div>
 <button id="game-fullscreen" type="button" hidden aria-label="게임 전체 화면">전체 화면</button>
 <script>
 (() => {
@@ -326,7 +330,7 @@ button { touch-action:manipulation; }
 </script>
 
 <script>
-const pcaRelease={"version": "PCA_261129_1.0"};
+const pcaRelease={"version": "PCA_261129_1.1"};
 window.PCARelease={
   label:'', newer:false, applying:false,
   inLobby(){return document.getElementById('canvas')?.dataset.playing!=='true';},
