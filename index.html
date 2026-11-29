@@ -117,7 +117,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":28695488,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":28699952,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -221,7 +221,38 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	<style>
+	<script>
+(() => {
+  const lobby = 'https://yum-sy.github.io/pokechess-arena/';
+  let loading = false;
+  window.prepareFriendShare = key => {
+    if (!key || loading || window.Kakao?.isInitialized()) return;
+    loading = true;
+    const script = document.createElement('script');
+    script.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.9/kakao.min.js';
+    script.integrity = 'sha384-JpLApTkB8lPskhVMhT+m5Ln8aHlnS0bsIexhaak0jOhAkMYedQoVghPfSpjNi9K1';
+    script.crossOrigin = 'anonymous';
+    script.onload = () => { loading = false; window.Kakao.init(key); };
+    script.onerror = () => { loading = false; };
+    document.head.appendChild(script);
+  };
+  window.shareFriendRoom = code => {
+    if (!/^[0-9A-F]{6}$/.test(code)) return;
+    const text = '같이 포켓몬 체스 한 판 할래? 로비에서 ‘친구랑 같이하기’를 누르고 코드 ' + code + '를 입력해 줘.';
+    const copy = () => window.prompt('카카오톡에 붙여넣을 초대 메시지', text + '\n' + lobby);
+    if (window.Kakao?.isInitialized()) {
+      try {
+        window.Kakao.Share.sendDefault({objectType:'text', text, link:{webUrl:lobby,mobileWebUrl:lobby},
+          buttonTitle:'게임 로비 열기'});
+        return;
+      } catch { /* Use the device share sheet when the SDK is unavailable. */ }
+    }
+    if (navigator.share) navigator.share({text, url:lobby}).catch(e => { if (e.name !== 'AbortError') copy(); });
+    else copy();
+  };
+})();
+</script>
+<style>
 /* Override Godot's left/right/top/bottom splash constraints explicitly.
    Both phases anchor the title itself, not the title + progress text group. */
 #status, #title-update-loading {position:fixed;inset:0;background:#171c30;box-sizing:border-box;padding:0}
