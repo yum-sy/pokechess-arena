@@ -42,3 +42,12 @@ Ability navigation uses Reveal Glass: https://raw.githubusercontent.com/PokeAPI/
 
 Pixel FX Pack by CodeManu — CC0 1.0. https://opengameart.org/content/pixel-fx-pack
 Source PNGs 1.png, 9.png, 10.png copied unmodified as arcane, flame, pulse; runtime atlas animation. Provenance and hashes: game/assets/vfx/codemanu/sources.json.
+
+Mastery portraits · original Pokémon trainer artwork, archived by Smogon Sprites
+youngster — https://raw.githubusercontent.com/smogon/sprites/685f60c81d955d056fc018e51292fa069cddbb19/src/_uncategorized/canonical/trainers/gen3/firered-leafgreen/Youngster.png
+camper — https://raw.githubusercontent.com/smogon/sprites/685f60c81d955d056fc018e51292fa069cddbb19/src/_uncategorized/canonical/trainers/gen3/firered-leafgreen/Camper.png
+ranger — https://raw.githubusercontent.com/smogon/sprites/685f60c81d955d056fc018e51292fa069cddbb19/src/_uncategorized/canonical/trainers/gen3/firered-leafgreen/Poke__0301mon_Ranger.png
+brock — https://raw.githubusercontent.com/smogon/sprites/685f60c81d955d056fc018e51292fa069cddbb19/src/_uncategorized/canonical/trainers/gen3/firered-leafgreen/Brock.png
+lorelei — https://raw.githubusercontent.com/smogon/sprites/685f60c81d955d056fc018e51292fa069cddbb19/src/_uncategorized/canonical/trainers/gen3/firered-leafgreen/Lorelei.png
+giovanni — https://raw.githubusercontent.com/smogon/sprites/685f60c81d955d056fc018e51292fa069cddbb19/src/_uncategorized/canonical/trainers/gen3/firered-leafgreen/Giovanni.png
+silver — https://raw.githubusercontent.com/smogon/sprites/685f60c81d955d056fc018e51292fa069cddbb19/src/_uncategorized/canonical/trainers/gen4/heartgold-soulsilver/Silver.png
