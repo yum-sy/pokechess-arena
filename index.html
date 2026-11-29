@@ -117,7 +117,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":28769820,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":28770012,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -326,20 +326,61 @@ button { touch-action:manipulation; }
 </script>
 
 <script>
-const pcaRelease={"version": "2026.11.29-213122", "date": "2026-11-29"};
+const pcaRelease={"version": "PCA_261129_1.0"};
 window.PCARelease={
-  label:'', async check(){
+  label:'', newer:false, applying:false,
+  inLobby(){return document.getElementById('canvas')?.dataset.playing!=='true';},
+  async apply(){
+    if(!this.newer || this.applying || !this.inLobby())return;
+    this.applying=true;
+    this.label='업데이트 적용 중…';
+    window.PCALoading?.showUpdate();
+    let timer, onChange;
+    try {
+      const registration=await navigator.serviceWorker?.getRegistration();
+      if(!registration){
+        if(this.inLobby())location.reload();
+        return;
+      }
+      if(!registration.waiting)await registration.update();
+      const worker=registration.waiting || registration.installing;
+      if(!worker)throw Error();
+      if(worker.state==='installing')await new Promise((resolve,reject)=>{
+        const done=()=>{if(worker.state==='installing')return;clearTimeout(timeout);worker.removeEventListener('statechange',done);worker.state==='installed'?resolve():reject();};
+        const timeout=setTimeout(()=>{worker.removeEventListener('statechange',done);reject();},60000);
+        worker.addEventListener('statechange',done);done();
+      });
+      if(!this.inLobby() || !registration.waiting)throw Error();
+      await new Promise((resolve,reject)=>{
+        onChange=()=>{if(navigator.serviceWorker.controller===worker)resolve();};
+        navigator.serviceWorker.addEventListener('controllerchange',onChange);
+        timer=setTimeout(reject,20000);
+        worker.postMessage('claim');
+      });
+      if(this.inLobby())location.reload();
+    } catch {this.label='업데이트 실패 · 다시 시도';}
+    finally {
+      clearTimeout(timer);
+      if(onChange)navigator.serviceWorker.removeEventListener('controllerchange',onChange);
+      this.applying=false;window.PCALoading?.hideUpdate();
+    }
+  },
+  async check(){
+    if(this.applying)return;
+    this.newer=false;
     this.label='업데이트 확인 중…';
     try {
       const response=await fetch('./release.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
       if(!response.ok)throw Error();
       const latest=await response.json();
       if(typeof latest.version!=='string')throw Error();
-      this.label=latest.version===pcaRelease.version?'최신 버전':'새 버전 있음';
+      if(this.applying)return;
+      this.newer=latest.version!==pcaRelease.version;
+      this.label=!this.newer?'최신 버전':'새 버전 있음';
       if(latest.version!==pcaRelease.version)navigator.serviceWorker?.getRegistration().then(r=>r?.update()).catch(()=>{});
     } catch {this.label='업데이트 확인 불가';}
   },
-  text(){return '버전 '+pcaRelease.version+'   ·   배포일 '+pcaRelease.date+'   ·   '+this.label;}
+  text(){return '버전 '+pcaRelease.version+'   ·   '+this.label;}
 };
 // Updates never replace a running match; apply only from the lobby.
 if ('serviceWorker' in navigator) {
@@ -359,8 +400,8 @@ if ('serviceWorker' in navigator) {
       notice.style.cssText = 'position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:10000;min-height:44px;padding:10px 14px;border:2px solid #81745b;border-top-color:#e4ca78;background:#171c30;color:#f4ecd9;font:14px sans-serif;cursor:pointer';
       notice.addEventListener('click', () => {
         if(canvas.dataset.playing==='true'||!registration.waiting)return;
-        window.PCALoading?.showUpdate();
-        try {registration.waiting.postMessage('update');} catch (_) {window.PCALoading?.hideUpdate();}
+        window.PCARelease.newer=true;
+        window.PCARelease.apply();
       });
       document.body.appendChild(notice);render();
     };
