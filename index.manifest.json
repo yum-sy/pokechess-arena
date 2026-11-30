@@ -1,5 +1,5 @@
 {
-  "background_color": "#102f56",
+  "background_color": "#262f42",
   "display": "standalone",
   "icons": [
     {
@@ -25,6 +25,6 @@
     "fullscreen",
     "standalone"
   ],
-  "theme_color": "#102f56",
+  "theme_color": "#262f42",
   "lang": "ko"
 }
