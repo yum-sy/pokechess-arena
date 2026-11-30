@@ -94,7 +94,16 @@ body {
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <link rel="manifest" href="index.manifest.json">
 
-	<meta name="theme-color" content="#262f42">
+	<meta property="og:type" content="website">
+<meta property="og:url" content="https://yum-sy.github.io/pokechess-arena/">
+<meta property="og:title" content="PokéChess Arena">
+<meta property="og:description" content="포켓몬을 모아 6×6 체스판에서 겨루는 비공식 팬 게임">
+<meta property="og:image" content="https://yum-sy.github.io/pokechess-arena/share-arena-v1.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="스타디움 체스판 위에서 마주 선 포켓몬과 PokéChess Arena 제목">
+<meta name="theme-color" content="#262f42">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -242,8 +251,13 @@ const engine = new Engine(GODOT_CONFIG);
     const copy = () => window.prompt('카카오톡에 붙여넣을 초대 메시지', text + '\n' + lobby);
     if (window.Kakao?.isInitialized()) {
       try {
-        window.Kakao.Share.sendDefault({objectType:'text', text, link:{webUrl:lobby,mobileWebUrl:lobby},
-          buttonTitle:'게임 로비 열기'});
+        const link = {webUrl:lobby, mobileWebUrl:lobby};
+        window.Kakao.Share.sendDefault({
+          objectType:'feed',
+          content:{title:'PokéChess Arena · 친구 초대', description:'초대 코드 '+code+' · 로비에서 친구랑 같이하기를 선택해 주세요.',
+            imageUrl:lobby+'share-arena-v1.jpg', imageWidth:1200, imageHeight:600, link},
+          buttons:[{title:'게임 로비 열기', link}]
+        });
         return;
       } catch { /* Use the device share sheet when the SDK is unavailable. */ }
     }
@@ -342,7 +356,7 @@ button { touch-action:manipulation; }
 </script>
 
 <script>
-const pcaRelease={"version": "PCA_261130_1.6"};
+const pcaRelease={"version": "PCA_261130_1.7"};
 window.PCARelease={
   label:'', newer:false, applying:false,
   inLobby(){return document.getElementById('canvas')?.dataset.playing!=='true';},
