@@ -126,7 +126,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":28833420,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":28834364,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -327,6 +327,9 @@ button { touch-action:manipulation; }
     const left=viewport?.offsetLeft || 0, top=viewport?.offsetTop || 0;
     Object.assign(safe.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
     const css=getComputedStyle(safe), inset=['Left','Right','Top','Bottom'].map(side=>parseFloat(css['padding'+side])||0);
+    const title=canvas.dataset.title!=='false' && canvas.dataset.playing!=='true';
+    window.pcaTitleBottomFraction=title ? inset[3]/Math.max(1,height) : 0;
+    if(title)inset.fill(0);
     const w=Math.max(1,width-inset[0]-inset[1]), h=Math.max(1,height-inset[2]-inset[3]);
     Object.assign(canvas.style,{left:(left+inset[0])+'px',top:(top+inset[2])+'px',width:w+'px',height:h+'px'});
     const ratio=window.devicePixelRatio || 1;
@@ -347,16 +350,16 @@ button { touch-action:manipulation; }
     try { await document.documentElement.requestFullscreen(); } catch (_) { fullscreen.textContent='전체 화면을 사용할 수 없어요'; }
     fit();
   });
-  window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
+  window.addEventListener('pageshow',fit);window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
   document.addEventListener('fullscreenchange',fit);
   window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);
-  new MutationObserver(fit).observe(canvas,{attributes:true,attributeFilter:['data-playing']});
+  new MutationObserver(fit).observe(canvas,{attributes:true,attributeFilter:['data-playing','data-title']});
   fit();
 })();
 </script>
 
 <script>
-const pcaRelease={"version": "PCA_261201_2.2"};
+const pcaRelease={"version": "PCA_261201_2.3"};
 window.PCARelease={
   label:'', newer:false, applying:false,
   inLobby(){return document.getElementById('canvas')?.dataset.playing!=='true';},
